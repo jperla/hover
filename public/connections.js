@@ -354,6 +354,8 @@ export function connections({ send, save, refresh, current, notify, protect }) {
       'Compatible API keys are bound to the saved address ' + s.prefs.compatible_url
     if (s.router_key && !s.keys.compatible)
       $('#key-compatible').textContent = 'OpenRouter key · Default endpoint only'
+    else if (s.trustedrouter_key && !s.keys.compatible)
+      $('#key-compatible').textContent = 'TrustedRouter key · TrustedRouter endpoint only'
     if (s.keys.local)
       $('#key-local').textContent = s.local_key_tested
         ? 'Tested this session for ' + s.prefs.local_url

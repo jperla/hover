@@ -34,7 +34,7 @@ function endpoint(name) {
   return `<div id="${name === 'local' ? 'local' : 'remote'}-setup" class="server-setup" data-config="${name}" hidden>
     <div class="field-grid"><label>${local ? 'Loopback API address' : 'HTTPS API address'}<input id="${name}_url" spellcheck="false" autocomplete="off" maxlength="1024"></label>
     <label>Protocol${select(name + '_protocol', protocols, 'API protocol')}</label></div>
-    <div class="field-grid">${model(name, 'Enter a model ID')}<div class="server-actions">${local ? `<button type="button" class="quiet" data-preset="ollama">Ollama</button><button type="button" class="quiet" data-preset="studio">LM Studio</button><button type="button" class="quiet" data-preset="cliproxy" title="Reuse CLI sign-ins through a local proxy">CLI proxy</button>` : `<button type="button" class="quiet" data-preset="router">OpenRouter</button><button type="button" class="quiet" data-panel="keys" data-jump>API keys</button>`}</div></div>
+    <div class="field-grid">${model(name, 'Enter a model ID')}<div class="server-actions">${local ? `<button type="button" class="quiet" data-preset="ollama">Ollama</button><button type="button" class="quiet" data-preset="studio">LM Studio</button><button type="button" class="quiet" data-preset="cliproxy" title="Reuse CLI sign-ins through a local proxy">CLI proxy</button>` : `<button type="button" class="quiet" data-preset="router">OpenRouter</button><button type="button" class="quiet" data-preset="trustedrouter">TrustedRouter</button><button type="button" class="quiet" data-panel="keys" data-jump>API keys</button>`}</div></div>
     ${sw(name + '_json', 'Request JSON mode', 'Turn off for servers that only accept plain prompts. Actions still require valid JSON.')}
   </div>`
 }
@@ -193,7 +193,7 @@ export function providerPanel({ current, send, notify, values, changed, probe, p
     $('#planner-key').hidden = !['gemini', 'carbon', 'openai', 'anthropic', 'local', 'compatible'].includes(chosen)
     const keyName = { gemini: 'google', carbon: 'google', openai: 'openai', anthropic: 'anthropic', local: 'local', compatible: 'compatible' }[chosen]
     if (keyName && !$('#planner-key').hidden) {
-      const hasKey = keyName === 'compatible' ? !!(keys.compatible || current()?.router_key) : !!keys[keyName]
+      const hasKey = keyName === 'compatible' ? !!(keys.compatible || current()?.router_key || current()?.trustedrouter_key) : !!keys[keyName]
       $('#planner-key').innerHTML =
         (keyName === 'local'
           ? hasKey ? 'Local key · Saved ' : 'Local key (optional) '
@@ -362,12 +362,13 @@ export function providerPanel({ current, send, notify, values, changed, probe, p
       } else notify('Save settings to use ' + providerNames[use] + ' with your other changes.')
     }
     if (preset) {
-      const target = preset === 'router' ? 'compatible' : 'local'
+      const target = preset === 'router' || preset === 'trustedrouter' ? 'compatible' : 'local'
       const [url, protocol] = {
         ollama: ['http://127.0.0.1:11434', 'ollama'],
         studio: ['http://127.0.0.1:1234/v1', 'chat'],
         cliproxy: ['http://127.0.0.1:8317/v1', 'chat'],
         router: ['https://openrouter.ai/api/v1', 'chat'],
+        trustedrouter: ['https://api.trustedrouter.com/v1', 'chat'],
       }[preset]
       $('#' + target + '_url').value = url
       $('#' + target + '_protocol').value = protocol
